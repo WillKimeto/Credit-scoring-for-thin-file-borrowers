@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PesaScore — Credit Risk Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    :root {
+      --green:          #00c853;
+      --green-bright:   #00e563;
+      --green-trace:    rgba(0,200,83,0.07);
+      --black:          #080d0a;
+      --surface:        #0e1410;
+      --surface-2:      #141c16;
+      --surface-3:      #1a241d;
+      --border:         rgba(0,200,83,0.14);
+      --border-bright:  rgba(0,200,83,0.35);
+      --text:           #e8f5e9;
+      --text-dim:       #7a9e80;
+      --text-muted:     #4a6450;
+      --red:            #ff3d3d;
+      --amber:          #ffb300;
+      --radius:         12px;
+      --radius-sm:      8px;
+      --focus-ring:     0 0 0 3px rgba(0,200,83,0.5);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute; top: -100px; left: 16px;
+      background: var(--green); color: #000;
+      padding: 8px 16px; border-radius: var(--radius-sm);
+      font-weight: 700; font-size: 0.875rem;
+      z-index: 9999; text-decoration: none;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 16px; }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      border-radius: var(--radius-sm);
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none; z-index: 0;
+    }
+
+    .orb {
+      position: fixed; border-radius: 50%;
+      filter: blur(100px); pointer-events: none; z-index: 0;
+    }
+    .orb-1 { width:600px;height:600px;background:rgba(0,200,83,0.06);top:-200px;left:-200px; }
+    .orb-2 { width:400px;height:400px;background:rgba(0,200,83,0.04);bottom:0;right:-100px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top:0;left:0;right:0; z-index:100;
+      display:flex;align-items:center;justify-content:space-between;
+      padding: 0 48px; height: 64px;
+      background: rgba(8,13,10,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;
+      color:var(--green);letter-spacing:-0.02em;
+      display:flex;align-items:center;gap:8px;text-decoration:none;
+    }
+    .pulse-dot {
+      width:8px;height:8px;background:var(--green);
+      border-radius:50%;animation:pulse 2s ease-in-out infinite;flex-shrink:0;
+    }
+    @keyframes pulse {
+      0%,100%{opacity:1;transform:scale(1);}
+      50%{opacity:0.4;transform:scale(0.8);}
+    }
+    .nav-badge {
+      font-size:0.72rem;color:var(--text-dim);
+      border:1px solid var(--border);padding:4px 12px;
+      border-radius:20px;letter-spacing:0.04em;
+    }
+
+    /* HERO */
+    .hero {
+      position:relative;z-index:1;
+      min-height:100vh;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      padding:120px 48px 80px;text-align:center;
+    }
+    .hero-tag {
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--green-trace);border:1px solid var(--border-bright);
+      border-radius:24px;padding:6px 16px;
+      font-size:0.72rem;color:var(--green);
+      letter-spacing:0.08em;text-transform:uppercase;
+      margin-bottom:32px;animation:fadeUp 0.6s ease both;
+    }
+    .hero h1 {
+      font-family:'Syne',sans-serif;
+      font-size:clamp(2.8rem,6vw,5rem);
+      font-weight:800;line-height:1.05;
+      letter-spacing:-0.03em;margin-bottom:24px;
+      animation:fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 .accent { color:var(--green);position:relative; }
+    .hero h1 .accent::after {
+      content:'';position:absolute;bottom:4px;left:0;right:0;
+      height:3px;background:linear-gradient(90deg,var(--green),transparent);
+      border-radius:2px;
+    }
+    .hero-sub {
+      max-width:540px;color:var(--text-dim);font-size:1.05rem;
+      margin-bottom:48px;animation:fadeUp 0.6s 0.2s ease both;
+    }
+    .hero-cta {
+      display:flex;gap:16px;flex-wrap:wrap;justify-content:center;
+      animation:fadeUp 0.6s 0.3s ease both;
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      background:var(--green);color:#000;
+      font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;
+      padding:14px 32px;border-radius:var(--radius);border:none;cursor:pointer;
+      letter-spacing:0.02em;
+      transition:background 0.2s,transform 0.2s,box-shadow 0.2s;
+      text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+      touch-action:manipulation;min-height:48px;user-select:none;
+    }
+    .btn-primary:hover { background:var(--green-bright);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,200,83,0.35); }
+    .btn-primary:active { transform:translateY(0); }
+    .btn-primary:disabled { opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none; }
+
+    .btn-ghost {
+      background:transparent;color:var(--text-dim);font-size:0.9rem;
+      padding:14px 32px;border-radius:var(--radius);
+      border:1px solid var(--border);cursor:pointer;
+      transition:border-color 0.2s,color 0.2s,background 0.2s;
+      text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+      touch-action:manipulation;min-height:48px;user-select:none;
+      font-family:'DM Sans',sans-serif;
+    }
+    .btn-ghost:hover { border-color:var(--border-bright);color:var(--text);background:var(--green-trace); }
+
+    /* STATS */
+    .stats-bar {
+      position:relative;z-index:1;
+      display:flex;justify-content:center;
+      margin:0 48px 80px;
+      border:1px solid var(--border);border-radius:var(--radius);
+      overflow:hidden;animation:fadeUp 0.6s 0.4s ease both;
+    }
+    .stat {
+      flex:1;padding:24px 32px;text-align:center;
+      border-right:1px solid var(--border);background:var(--surface);
+    }
+    .stat:last-child { border-right:none; }
+    .stat-value {
+      font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;
+      color:var(--green);letter-spacing:-0.02em;
+    }
+    .stat-label {
+      font-size:0.7rem;color:var(--text-muted);
+      letter-spacing:0.05em;text-transform:uppercase;margin-top:4px;
+    }
+
+    /* SECTION */
+    .section-wrap {
+      position:relative;z-index:1;
+      max-width:1100px;margin:0 auto 80px;padding:0 48px;
+    }
+    .section-label {
+      font-size:0.7rem;color:var(--green);
+      letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;
+    }
+    .section-title {
+      font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:700;
+      letter-spacing:-0.02em;margin-bottom:40px;
+    }
+
+    /* TABS */
+    .tab-bar {
+      display:flex;border-bottom:1px solid var(--border);
+      margin-bottom:32px;gap:4px;
+    }
+    .tab-btn {
+      background:none;border:none;border-bottom:2px solid transparent;
+      color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:0.9rem;
+      padding:12px 24px;cursor:pointer;
+      transition:color 0.2s,border-color 0.2s;
+      letter-spacing:0.02em;margin-bottom:-1px;
+      touch-action:manipulation;min-height:44px;
+    }
+    .tab-btn[aria-selected="true"] { color:var(--green);border-bottom-color:var(--green); }
+    .tab-btn:hover:not([aria-selected="true"]) { color:var(--text-dim); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* FORM */
+    .form-grid {
+      display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+    }
+    .form-group { display:flex;flex-direction:column;gap:8px; }
+    .form-section-title {
+      font-family:'Syne',sans-serif;font-size:0.7rem;font-weight:700;
+      color:var(--green);letter-spacing:0.1em;text-transform:uppercase;
+      grid-column:1/-1;padding-top:12px;
+      border-top:1px solid var(--border);margin-top:8px;
+    }
+    .form-group label {
+      font-size:0.75rem;color:var(--text-dim);
+      letter-spacing:0.04em;text-transform:uppercase;
+    }
+    .form-group input,
+    .form-group select {
+      background:var(--surface-2);border:1px solid var(--border);
+      border-radius:var(--radius-sm);color:var(--text);
+      font-family:'DM Sans',sans-serif;font-size:0.95rem;
+      padding:11px 14px;outline:none;
+      transition:border-color 0.2s,background 0.2s;
+      width:100%;min-height:48px;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color:var(--green);background:var(--surface-3);
+      box-shadow:var(--focus-ring);
+    }
+    .form-group select option { background:var(--surface-2); }
+    .form-hint {
+      font-size:0.75rem;color:var(--text-muted);
+      grid-column:1/-1;margin-top:-4px;
+    }
+    .form-actions {
+      margin-top:24px;display:flex;align-items:center;
+      gap:16px;flex-wrap:wrap;
+    }
+
+    /* SPINNER */
+    .spinner {
+      display:none;width:20px;height:20px;
+      border:2px solid var(--border);border-top-color:var(--green);
+      border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .error-msg { color:var(--red);font-size:0.85rem; }
+
+    /* RESULT */
+    #result-card {
+      display:none;margin-top:32px;
+      border:1px solid var(--border-bright);border-radius:var(--radius);
+      background:var(--surface);overflow:hidden;
+      animation:fadeUp 0.4s ease both;
+    }
+    .result-header {
+      padding:28px 32px;background:var(--surface-2);
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:flex-start;justify-content:space-between;
+      gap:16px;flex-wrap:wrap;
+    }
+    .result-prob {
+      font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;
+      letter-spacing:-0.03em;line-height:1;
+    }
+    .result-label-badge {
+      font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;
+      padding:6px 14px;border-radius:20px;font-weight:700;
+    }
+    .label-low       { background:rgba(0,200,83,0.15); color:#00c853;border:1px solid rgba(0,200,83,0.3); }
+    .label-moderate  { background:rgba(255,179,0,0.15);color:#ffb300;border:1px solid rgba(255,179,0,0.3); }
+    .label-high      { background:rgba(255,100,0,0.15);color:#ff6400;border:1px solid rgba(255,100,0,0.3); }
+    .label-very-high { background:rgba(255,61,61,0.15);color:#ff3d3d;border:1px solid rgba(255,61,61,0.3); }
+
+    .result-body { padding:28px 32px; }
+
+    .prob-bar-wrap { margin-bottom:24px; }
+    .prob-bar-label {
+      display:flex;justify-content:space-between;
+      font-size:0.72rem;color:var(--text-muted);margin-bottom:8px;
+    }
+    .prob-bar-bg { background:var(--surface-3);border-radius:6px;height:10px;overflow:hidden; }
+    .prob-bar-fill { height:100%;border-radius:6px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+    .result-meters {
+      display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px;
+    }
+    .meter {
+      background:var(--surface-2);border:1px solid var(--border);
+      border-radius:var(--radius-sm);padding:16px;
+    }
+    .meter-label {
+      font-size:0.7rem;color:var(--text-muted);
+      letter-spacing:0.05em;text-transform:uppercase;margin-bottom:12px;
+    }
+    .meter-bar-bg { background:var(--surface-3);border-radius:4px;height:6px;overflow:hidden;margin-bottom:8px; }
+    .meter-bar-fill { height:100%;border-radius:4px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1); }
+    .meter-value { font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700; }
+
+    .rec-bar {
+      display:flex;align-items:center;gap:16px;
+      padding:16px;border-radius:var(--radius-sm);border:1px solid var(--border);
+    }
+    .rec-icon-wrap {
+      width:40px;height:40px;border-radius:50%;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .rec-text-main { font-family:'Syne',sans-serif;font-weight:700;font-size:1rem; }
+    .rec-text-sub { font-size:0.8rem;color:var(--text-muted);margin-top:2px; }
+
+    /* UPLOAD */
+    .upload-zone {
+      border:2px dashed var(--border);border-radius:var(--radius);
+      padding:60px 48px;text-align:center;cursor:pointer;
+      transition:border-color 0.2s,background 0.2s;
+      background:var(--surface);touch-action:manipulation;
+    }
+    .upload-zone:hover,.upload-zone.dragover {
+      border-color:var(--border-bright);background:var(--green-trace);
+    }
+    .upload-title { font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:8px; }
+    .upload-sub { color:var(--text-muted);font-size:0.875rem; }
+    #csv-file-input { display:none; }
+    .csv-actions { margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center; }
+    .csv-filename { color:var(--text-dim);font-size:0.85rem;display:flex;align-items:center;gap:8px; }
+
+    /* CSV RESULTS */
+    #csv-results { display:none;margin-top:32px; }
+    .summary-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px; }
+    .summary-card {
+      background:var(--surface-2);border:1px solid var(--border);
+      border-radius:var(--radius-sm);padding:20px;text-align:center;
+    }
+    .summary-card .val { font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800; }
+    .summary-card .lbl { font-size:0.7rem;color:var(--text-muted);letter-spacing:0.05em;text-transform:uppercase;margin-top:4px; }
+
+    .results-table-wrap {
+      overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);
+    }
+    table { width:100%;border-collapse:collapse;font-size:0.9rem; }
+    thead th {
+      background:var(--surface-2);padding:14px 20px;text-align:left;
+      font-size:0.7rem;color:var(--text-muted);letter-spacing:0.06em;
+      text-transform:uppercase;border-bottom:1px solid var(--border);font-weight:500;
+    }
+    tbody tr { border-bottom:1px solid var(--border);transition:background 0.15s; }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:var(--green-trace); }
+    tbody td { padding:14px 20px;vertical-align:middle; }
+
+    .pill {
+      display:inline-block;padding:4px 12px;border-radius:20px;
+      font-size:0.7rem;font-weight:700;letter-spacing:0.04em;
+    }
+    .rec-indicator { display:inline-flex;align-items:center;gap:8px;font-weight:500; }
+    .rec-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+
+    /* TOAST */
+    #toast {
+      position:fixed;bottom:32px;right:32px;
+      background:var(--surface-2);border:1px solid var(--border-bright);
+      color:var(--text);padding:14px 24px;border-radius:var(--radius);
+      font-size:0.875rem;transform:translateY(80px);opacity:0;
+      transition:transform 0.3s,opacity 0.3s;z-index:999;max-width:320px;
+    }
+    #toast.show { transform:translateY(0);opacity:1; }
+
+    /* FOOTER */
+    footer {
+      position:relative;z-index:1;text-align:center;
+      padding:48px;border-top:1px solid var(--border);
+      color:var(--text-muted);font-size:0.75rem;line-height:2.2;
+    }
+    footer strong { color:var(--text-dim); }
+
+    @keyframes fadeUp {
+      from { opacity:0;transform:translateY(16px); }
+      to   { opacity:1;transform:translateY(0); }
+    }
+
+    @media (max-width:768px) {
+      nav { padding:0 16px; }
+      .nav-badge { display:none; }
+      .hero { padding:100px 20px 64px; }
+      .stats-bar { margin:0 16px 64px;flex-direction:column; }
+      .stat { border-right:none;border-bottom:1px solid var(--border); }
+      .stat:last-child { border-bottom:none; }
+      .section-wrap { padding:0 20px; }
+      .form-grid { grid-template-columns:1fr; }
+      .result-meters { grid-template-columns:1fr; }
+      .summary-grid { grid-template-columns:1fr; }
+      .result-prob { font-size:2.2rem; }
+      .upload-zone { padding:48px 20px; }
+    }
+    @media (max-width:480px) {
+      .hero h1 { font-size:2.2rem; }
+      .hero-cta { flex-direction:column;align-items:center; }
+      .btn-primary,.btn-ghost { width:100%;justify-content:center; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#scorer" class="skip-link">Skip to credit scorer</a>
+
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <nav role="navigation" aria-label="Main navigation">
+    <a href="#" class="nav-logo" aria-label="PesaScore home">
+      <div class="pulse-dot" aria-hidden="true"></div>
+      PesaScore
+    </a>
+    <div class="nav-badge">Portfolio Demo · Not for production use</div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" role="banner">
+    <div class="hero-tag" aria-hidden="true">
+      <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>
+      Kenya-Contextualised Credit Intelligence
+    </div>
+    <h1>Credit risk,<br/>decoded by <span class="accent">behaviour</span></h1>
+    <p class="hero-sub">
+      A machine learning model that predicts default probability from payment
+      behaviour — no bureau history required. Built for the M-PESA generation.
+    </p>
+    <div class="hero-cta">
+      <a href="#scorer" class="btn-primary">Analyse a borrower</a>
+      <a href="https://github.com" target="_blank" rel="noopener noreferrer"
+         class="btn-ghost" aria-label="View source on GitHub (opens in new tab)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+        </svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats-bar" role="region" aria-label="Model performance metrics">
+    <div class="stat"><div class="stat-value">0.7816</div><div class="stat-label">AUC-ROC</div></div>
+    <div class="stat"><div class="stat-value">0.5631</div><div class="stat-label">Gini Coefficient</div></div>
+    <div class="stat"><div class="stat-value">30,000</div><div class="stat-label">Training Records</div></div>
+    <div class="stat"><div class="stat-value">LightGBM</div><div class="stat-label">Model</div></div>
+    <div class="stat"><div class="stat-value">19</div><div class="stat-label">Engineered Features</div></div>
+  </div>
+
+  <!-- SCORER -->
+  <main id="scorer" class="section-wrap" role="main" tabindex="-1">
+    <div class="section-label">Credit Scoring Engine</div>
+    <h2 class="section-title">Run a prediction</h2>
+
+    <div class="tab-bar" role="tablist" aria-label="Input method">
+      <button class="tab-btn" role="tab" aria-selected="true"
+              aria-controls="tab-manual" id="tab-btn-manual"
+              onclick="switchTab('manual',this)">Manual Input</button>
+      <button class="tab-btn" role="tab" aria-selected="false"
+              aria-controls="tab-csv" id="tab-btn-csv"
+              onclick="switchTab('csv',this)">Upload CSV</button>
+    </div>
+
+    <!-- MANUAL TAB -->
+    <div id="tab-manual" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-manual">
+      <form id="manual-form" novalidate>
+        <div class="form-grid">
+
+          <div class="form-section-title" aria-hidden="true">Borrower Profile</div>
+
+          <div class="form-group">
+            <label for="LIMIT_BAL">Credit Limit (KES)</label>
+            <input type="number" id="LIMIT_BAL" name="LIMIT_BAL" value="50000" min="0" required aria-required="true"/>
+          </div>
+          <div class="form-group">
+            <label for="AGE">Age</label>
+            <input type="number" id="AGE" name="AGE" value="30" min="18" max="100" required aria-required="true"/>
+          </div>
+          <div class="form-group">
+            <label for="SEX">Sex</label>
+            <select id="SEX" name="SEX">
+              <option value="1">Male</option>
+              <option value="2">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="EDUCATION">Education</label>
+            <select id="EDUCATION" name="EDUCATION">
+              <option value="1">Graduate School</option>
+              <option value="2" selected>University</option>
+              <option value="3">High School</option>
+              <option value="4">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="MARRIAGE">Marital Status</label>
+            <select id="MARRIAGE" name="MARRIAGE">
+              <option value="1">Married</option>
+              <option value="2" selected>Single</option>
+              <option value="3">Other</option>
+            </select>
+          </div>
+
+          <div class="form-section-title" aria-hidden="true">Payment History — Last 6 Months</div>
+          <p class="form-hint">−2 = No credit use &nbsp;·&nbsp; −1 = Paid in full &nbsp;·&nbsp; 0 = Minimum paid &nbsp;·&nbsp; 1–8 = Months late</p>
+
+          <div class="form-group"><label for="PAY_0">Month 1 (most recent)</label><input type="number" id="PAY_0" name="PAY_0" value="0" min="-2" max="8" required aria-required="true"/></div>
+          <div class="form-group"><label for="PAY_2">Month 2</label><input type="number" id="PAY_2" name="PAY_2" value="0" min="-2" max="8" required aria-required="true"/></div>
+          <div class="form-group"><label for="PAY_3">Month 3</label><input type="number" id="PAY_3" name="PAY_3" value="0" min="-2" max="8" required aria-required="true"/></div>
+          <div class="form-group"><label for="PAY_4">Month 4</label><input type="number" id="PAY_4" name="PAY_4" value="0" min="-2" max="8" required aria-required="true"/></div>
+          <div class="form-group"><label for="PAY_5">Month 5</label><input type="number" id="PAY_5" name="PAY_5" value="-1" min="-2" max="8" required aria-required="true"/></div>
+          <div class="form-group"><label for="PAY_6">Month 6 (oldest)</label><input type="number" id="PAY_6" name="PAY_6" value="-1" min="-2" max="8" required aria-required="true"/></div>
+
+          <div class="form-section-title" aria-hidden="true">Bill Statement Amounts</div>
+
+          <div class="form-group"><label for="BILL_AMT1">Bill Month 1</label><input type="number" id="BILL_AMT1" name="BILL_AMT1" value="15000" min="0" required aria-required="true"/></div>
+          <div class="form-group"><label for="BILL_AMT2">Bill Month 2</label><input type="number" id="BILL_AMT2" name="BILL_AMT2" value="14000" min="0"/></div>
+          <div class="form-group"><label for="BILL_AMT3">Bill Month 3</label><input type="number" id="BILL_AMT3" name="BILL_AMT3" value="13000" min="0"/></div>
+          <div class="form-group"><label for="BILL_AMT4">Bill Month 4</label><input type="number" id="BILL_AMT4" name="BILL_AMT4" value="12000" min="0"/></div>
+          <div class="form-group"><label for="BILL_AMT5">Bill Month 5</label><input type="number" id="BILL_AMT5" name="BILL_AMT5" value="11000" min="0"/></div>
+          <div class="form-group"><label for="BILL_AMT6">Bill Month 6</label><input type="number" id="BILL_AMT6" name="BILL_AMT6" value="10000" min="0"/></div>
+
+          <div class="form-section-title" aria-hidden="true">Amounts Paid</div>
+
+          <div class="form-group"><label for="PAY_AMT1">Paid Month 1</label><input type="number" id="PAY_AMT1" name="PAY_AMT1" value="2000" min="0" required aria-required="true"/></div>
+          <div class="form-group"><label for="PAY_AMT2">Paid Month 2</label><input type="number" id="PAY_AMT2" name="PAY_AMT2" value="2000" min="0"/></div>
+          <div class="form-group"><label for="PAY_AMT3">Paid Month 3</label><input type="number" id="PAY_AMT3" name="PAY_AMT3" value="1500" min="0"/></div>
+          <div class="form-group"><label for="PAY_AMT4">Paid Month 4</label><input type="number" id="PAY_AMT4" name="PAY_AMT4" value="1500" min="0"/></div>
+          <div class="form-group"><label for="PAY_AMT5">Paid Month 5</label><input type="number" id="PAY_AMT5" name="PAY_AMT5" value="1000" min="0"/></div>
+          <div class="form-group"><label for="PAY_AMT6">Paid Month 6</label><input type="number" id="PAY_AMT6" name="PAY_AMT6" value="1000" min="0"/></div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="predict-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            Analyse Risk
+          </button>
+          <div class="spinner" id="manual-spinner" role="status" aria-label="Analysing risk..."></div>
+          <span id="manual-error" class="error-msg" role="alert" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <!-- RESULT CARD -->
+      <div id="result-card" role="region" aria-label="Prediction result" aria-live="polite" tabindex="-1">
+        <div class="result-header">
+          <div>
+            <div style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">Default Probability</div>
+            <div class="result-prob" id="result-prob-text">—</div>
+          </div>
+          <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
+            <div id="result-label-badge" class="result-label-badge">—</div>
+            <div>
+              <div style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;">Recommendation</div>
+              <div id="result-rec" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="prob-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="prob-progressbar" aria-valuenow="0">
+            <div class="prob-bar-label"><span>0% · No Risk</span><span>100% · Certain Default</span></div>
+            <div class="prob-bar-bg"><div class="prob-bar-fill" id="prob-bar" style="width:0%"></div></div>
+          </div>
+          <div class="result-meters" role="region" aria-label="Key risk drivers">
+            <div class="meter">
+              <div class="meter-label">Worst Payment Status</div>
+              <div class="meter-bar-bg"><div class="meter-bar-fill" id="bar-pay" style="width:0%"></div></div>
+              <div class="meter-value" id="val-pay">—</div>
+            </div>
+            <div class="meter">
+              <div class="meter-label">Credit Utilisation</div>
+              <div class="meter-bar-bg"><div class="meter-bar-fill" id="bar-util" style="width:0%"></div></div>
+              <div class="meter-value" id="val-util">—</div>
+            </div>
+            <div class="meter">
+              <div class="meter-label">Recent Payment Ratio</div>
+              <div class="meter-bar-bg"><div class="meter-bar-fill" id="bar-ratio" style="width:0%"></div></div>
+              <div class="meter-value" id="val-ratio">—</div>
+            </div>
+            <div class="meter">
+              <div class="meter-label">Any Payment Delays</div>
+              <div class="meter-bar-bg"><div class="meter-bar-fill" id="bar-delay" style="width:0%"></div></div>
+              <div class="meter-value" id="val-delay">—</div>
+            </div>
+          </div>
+          <div class="rec-bar" id="rec-bar">
+            <div class="rec-icon-wrap" id="rec-icon-wrap" aria-hidden="true"></div>
+            <div>
+              <div class="rec-text-main" id="rec-text">—</div>
+              <div class="rec-text-sub" id="rec-sub">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSV TAB -->
+    <div id="tab-csv" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-csv">
+      <div class="upload-zone" id="upload-zone"
+           role="button" tabindex="0"
+           aria-label="Upload CSV. Click or press Enter to browse, or drag and drop a file."
+           onclick="document.getElementById('csv-file-input').click()"
+           onkeydown="if(event.key==='Enter'||event.key===' '){document.getElementById('csv-file-input').click()}">
+        <svg style="margin-bottom:16px" width="48" height="48" viewBox="0 0 24 24"
+             fill="none" stroke="var(--green)" stroke-width="1.5" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <div class="upload-title">Drop your CSV here or click to browse</div>
+        <div class="upload-sub">Download the sample below to see the required format</div>
+      </div>
+      <input type="file" id="csv-file-input" accept=".csv" aria-label="Choose a CSV file"/>
+
+      <div class="csv-actions">
+        <button class="btn-ghost" onclick="downloadSample()" aria-label="Download sample CSV template">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Sample CSV
+        </button>
+        <button class="btn-primary" id="csv-predict-btn" onclick="predictCSV()"
+                style="display:none" aria-label="Run predictions on uploaded file">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          Run Predictions
+        </button>
+        <div class="spinner" id="csv-spinner" role="status" aria-label="Processing file..."></div>
+        <span class="csv-filename" id="csv-filename" aria-live="polite"></span>
+      </div>
+
+      <div id="csv-results" role="region" aria-label="CSV prediction results" aria-live="polite">
+        <div class="summary-grid" id="csv-summary"></div>
+        <div class="results-table-wrap">
+          <table aria-label="Prediction results">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Default Probability</th>
+                <th scope="col">Risk Category</th>
+                <th scope="col">Recommendation</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+        <button class="btn-ghost" id="download-results-btn" onclick="downloadResults()"
+                style="display:none;margin-top:16px"
+                aria-label="Download results as CSV">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Results
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer role="contentinfo">
+    <div>LightGBM · scikit-learn · FastAPI · UCI Default of Credit Card Clients Dataset</div>
+    <div style="margin-top:8px;">
+      ⚠ Portfolio demonstration only — not a licensed credit assessment tool. Not for actual lending decisions.
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    const REC = {
+      Approve: {
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>',
+        color: 'var(--green)', bg: 'rgba(0,200,83,0.12)', border: 'rgba(0,200,83,0.3)',
+        text: 'Approve', sub: 'Low default probability — strong repayment behaviour detected.'
+      },
+      Review: {
+        svg: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01"/>',
+        color: 'var(--amber)', bg: 'rgba(255,179,0,0.1)', border: 'rgba(255,179,0,0.3)',
+        text: 'Manual Review Required', sub: 'Moderate risk — further assessment recommended before approving.'
+      },
+      Decline: {
+        svg: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+        color: 'var(--red)', bg: 'rgba(255,61,61,0.1)', border: 'rgba(255,61,61,0.3)',
+        text: 'Decline', sub: 'High default probability — significant delinquency signals detected.'
+      }
+    };
+
+    function riskClass(label) {
+      return {
+        'Low Risk':'label-low','Moderate Risk':'label-moderate',
+        'High Risk':'label-high','Very High Risk':'label-very-high'
+      }[label] || 'label-moderate';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function setMeter(barId, valId, pct, color, label) {
+      const bar = document.getElementById(barId);
+      bar.style.width = Math.min(Math.max(pct,0),100)+'%';
+      bar.style.background = color;
+      const v = document.getElementById(valId);
+      v.textContent = label;
+      v.style.color = color;
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected','false'));
+      document.getElementById('tab-'+name).classList.add('active');
+      btn.setAttribute('aria-selected','true');
+    }
+
+    document.getElementById('manual-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('predict-btn');
+      const spinner = document.getElementById('manual-spinner');
+      const errEl = document.getElementById('manual-error');
+      btn.disabled = true;
+      spinner.style.display = 'block';
+      errEl.textContent = '';
+      document.getElementById('result-card').style.display = 'none';
+
+      const ids = [
+        'LIMIT_BAL','SEX','EDUCATION','MARRIAGE','AGE',
+        'PAY_0','PAY_2','PAY_3','PAY_4','PAY_5','PAY_6',
+        'BILL_AMT1','BILL_AMT2','BILL_AMT3','BILL_AMT4','BILL_AMT5','BILL_AMT6',
+        'PAY_AMT1','PAY_AMT2','PAY_AMT3','PAY_AMT4','PAY_AMT5','PAY_AMT6'
+      ];
+      const payload = {};
+      ids.forEach(f => payload[f] = Number(document.getElementById(f).value));
+
+      try {
+        const res = await fetch('/predict/manual', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) { const e = await res.json(); throw new Error(e.detail||'Prediction failed'); }
+        renderResult(await res.json());
+      } catch(err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+      }
+    });
+
+    function renderResult(d) {
+      const card = document.getElementById('result-card');
+      card.style.display = 'block';
+      document.getElementById('result-prob-text').textContent = d.probability_pct;
+
+      const badge = document.getElementById('result-label-badge');
+      badge.textContent = d.risk_label;
+      badge.className = 'result-label-badge ' + riskClass(d.risk_label);
+
+      const rec = REC[d.recommendation] || REC.Review;
+      document.getElementById('result-rec').textContent = rec.text;
+      document.getElementById('rec-text').textContent = rec.text;
+      document.getElementById('rec-sub').textContent  = rec.sub;
+      const rb = document.getElementById('rec-bar');
+      rb.style.background = rec.bg; rb.style.borderColor = rec.border;
+      document.getElementById('rec-icon-wrap').style.background = rec.bg;
+      document.getElementById('rec-icon-wrap').innerHTML =
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${rec.color}" aria-hidden="true">${rec.svg}</svg>`;
+
+      const pct = d.probability * 100;
+      const pb = document.getElementById('prob-bar');
+      pb.style.width = pct+'%';
+      pb.style.background = pct<35
+        ? 'linear-gradient(90deg,var(--green),var(--green-bright))'
+        : pct<55 ? 'linear-gradient(90deg,var(--amber),#ffca28)'
+        : 'linear-gradient(90deg,var(--red),#ff6b6b)';
+      document.getElementById('prob-progressbar').setAttribute('aria-valuenow', Math.round(pct));
+
+      const drv = d.drivers;
+      const mp = Math.max(drv.max_pay_status,0);
+      setMeter('bar-pay','val-pay',(mp/8)*100, mp>=2?'var(--red)':mp>=1?'var(--amber)':'var(--green)',`Status ${drv.max_pay_status}`);
+      setMeter('bar-util','val-util',drv.util_ratio*100, drv.util_ratio>0.7?'var(--red)':drv.util_ratio>0.4?'var(--amber)':'var(--green)',`${(drv.util_ratio*100).toFixed(1)}%`);
+      setMeter('bar-ratio','val-ratio',drv.pay_ratio*100, drv.pay_ratio<0.3?'var(--red)':drv.pay_ratio<0.6?'var(--amber)':'var(--green)',`${(drv.pay_ratio*100).toFixed(1)}%`);
+      setMeter('bar-delay','val-delay',drv.any_delay?100:0, drv.any_delay?'var(--amber)':'var(--green)',drv.any_delay?'Yes':'No');
+
+      card.scrollIntoView({behavior:'smooth',block:'nearest'});
+      setTimeout(() => card.focus(), 400);
+    }
+
+    let csvFile=null, csvResultsData=null;
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput  = document.getElementById('csv-file-input');
+
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault(); uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => { if(fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+    function handleFile(file) {
+      if (!file.name.endsWith('.csv')) { showToast('Please upload a .csv file.'); return; }
+      csvFile = file;
+      document.getElementById('csv-filename').innerHTML =
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${file.name}`;
+      document.getElementById('csv-predict-btn').style.display = 'inline-flex';
+      document.getElementById('csv-results').style.display = 'none';
+      showToast(`${file.name} ready`);
+    }
+
+    async function predictCSV() {
+      if (!csvFile) return;
+      const btn = document.getElementById('csv-predict-btn');
+      const spinner = document.getElementById('csv-spinner');
+      btn.disabled = true; spinner.style.display = 'block';
+      const fd = new FormData(); fd.append('file', csvFile);
+      try {
+        const res = await fetch('/predict/csv',{method:'POST',body:fd});
+        if (!res.ok) { const e=await res.json(); throw new Error(e.detail||'Failed'); }
+        csvResultsData = await res.json();
+        renderCSV(csvResultsData);
+      } catch(err) { showToast('Error: '+err.message); }
+      finally { btn.disabled=false; spinner.style.display='none'; }
+    }
+
+    function renderCSV(data) {
+      const s = data.summary;
+      document.getElementById('csv-summary').innerHTML = `
+        <div class="summary-card"><div class="val" style="color:var(--green)">${(s.avg_probability*100).toFixed(1)}%</div><div class="lbl">Avg Default Probability</div></div>
+        <div class="summary-card"><div class="val" style="color:var(--green)">${s.approve_count}</div><div class="lbl">Recommended Approvals</div></div>
+        <div class="summary-card"><div class="val" style="color:var(--red)">${s.decline_count}</div><div class="lbl">Recommended Declines</div></div>`;
+      document.getElementById('results-tbody').innerHTML = data.results.map(r => {
+        const rec = REC[r.recommendation]||REC.Review;
+        return `<tr>
+          <td style="color:var(--text-muted);font-variant-numeric:tabular-nums">${r.record}</td>
+          <td style="font-family:'Syne',sans-serif;font-weight:700">${r.probability_pct}</td>
+          <td><span class="pill ${riskClass(r.risk_label)}">${r.risk_label}</span></td>
+          <td><span class="rec-indicator"><span class="rec-dot" style="background:${rec.color}" aria-hidden="true"></span>${rec.text}</span></td>
+        </tr>`;
+      }).join('');
+      document.getElementById('csv-results').style.display = 'block';
+      document.getElementById('download-results-btn').style.display = 'inline-flex';
+      document.getElementById('csv-results').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+
+    function downloadResults() {
+      if (!csvResultsData) return;
+      const rows = [['Record','Default Probability','Risk Category','Recommendation']];
+      csvResultsData.results.forEach(r => rows.push([r.record,r.probability_pct,r.risk_label,r.recommendation]));
+      dl(rows.map(r=>r.join(',')).join('\n'), 'pesa_score_results.csv');
+    }
+
+    function downloadSample() {
+      dl([
+        'LIMIT_BAL,SEX,EDUCATION,MARRIAGE,AGE,PAY_0,PAY_2,PAY_3,PAY_4,PAY_5,PAY_6,BILL_AMT1,BILL_AMT2,BILL_AMT3,BILL_AMT4,BILL_AMT5,BILL_AMT6,PAY_AMT1,PAY_AMT2,PAY_AMT3,PAY_AMT4,PAY_AMT5,PAY_AMT6',
+        '50000,1,2,1,35,0,0,0,0,-1,-1,15000,14000,13000,12000,11000,10000,2000,2000,1500,1500,1000,1000',
+        '20000,2,3,2,24,2,2,0,-1,-1,-2,8000,7500,7000,6500,6000,5500,0,500,1000,800,600,400',
+        '120000,1,1,1,45,-1,-1,-1,-1,-1,-1,5000,4800,4600,4400,4200,4000,5000,4800,4600,4400,4200,4000'
+      ].join('\n'), 'pesa_score_sample.csv');
+    }
+
+    function dl(content, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content],{type:'text/csv'}));
+      a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+    }
+  </script>
+</body>
+</html>
