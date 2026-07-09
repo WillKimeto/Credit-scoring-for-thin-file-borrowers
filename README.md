@@ -205,6 +205,6 @@ credit_scoring/
 ---
 
 ## Author
-Will Kimeto
+Will Kimeto, 
 Built as part of a portfolio project exploring ML applications 
 in East African fintech
